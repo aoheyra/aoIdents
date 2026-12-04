@@ -466,7 +466,7 @@ fn full_card_and_hash_pinned_paths_agree() {
 
 /// A real `rand_core` 0.9 generator, the trait line aoMesh injects.
 /// splitmix64 is deterministic test scaffolding, never production
-/// entropy (the same stream as `common::TestRng` on 0.6).
+/// entropy (the same stream as `common::TestRng` on 0.10).
 struct HostRng09(u64);
 
 impl RngCore09 for HostRng09 {
@@ -492,7 +492,7 @@ impl RngCore09 for HostRng09 {
 
 /// IDN-14: the closure adapter takes a 0.9 RNG with no second runtime
 /// dependency in the library. The same seed gives the same bytes, both
-/// run to run and across the 0.6 / 0.9 trait lines.
+/// run to run and across the 0.9 / 0.10 trait lines.
 #[test]
 fn rng_adapter_accepts_a_0_9_generator_deterministically() {
     let alice = identity(1);
@@ -514,7 +514,7 @@ fn rng_adapter_accepts_a_0_9_generator_deterministically() {
     assert_eq!(
         via_adapter(),
         legacy.write_message().expect("msg1"),
-        "0.9 adapter and 0.6 blanket implementation agree"
+        "0.9 adapter and 0.10 blanket implementation agree"
     );
 }
 

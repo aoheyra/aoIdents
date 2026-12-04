@@ -39,7 +39,7 @@ use chacha20poly1305::{
     XNonce,
     aead::{Aead, Payload},
 };
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use x25519_dalek::{EphemeralSecret, PublicKey as AgreementPublicKey, StaticSecret};
 use zeroize::Zeroizing;
 
@@ -109,7 +109,7 @@ impl MultiSealedMessage {
     /// 65535-byte ciphertext field),
     /// [`IdentError::InvalidPublicKey`] (a recipient key that does
     /// not contribute to the DH), plus the sender's signing errors.
-    pub fn seal<R: RngCore + CryptoRng + ?Sized>(
+    pub fn seal<R: CryptoRng + ?Sized>(
         sender: &Identity,
         recipients: &[&PublicIdentity],
         msg_id: &[u8; MSG_ID_LEN],

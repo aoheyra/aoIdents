@@ -16,7 +16,7 @@
 //!   MSH-25). Both sides must configure the same epoch length, so
 //!   rotation is a pure function of time - no phase jitter here.
 
-use rand_core::RngCore;
+use rand_core::Rng;
 use zeroize::Zeroizing;
 
 use crate::identity::hkdf_expand;
@@ -76,7 +76,7 @@ impl RotatingTag {
     /// Baseline mode: draw an epoch length within 10-15 minutes, a
     /// phase offset and a 32-byte secret seed from the injected RNG.
     /// Nothing here is derived from the identity.
-    pub fn random<R: RngCore + ?Sized>(rng: &mut R) -> Self {
+    pub fn random<R: Rng + ?Sized>(rng: &mut R) -> Self {
         let span = EPOCH_MAX_MS - EPOCH_MIN_MS + 1;
         let epoch_len_ms = EPOCH_MIN_MS + rng.next_u64() % span;
         let offset_ms = rng.next_u64() % epoch_len_ms;

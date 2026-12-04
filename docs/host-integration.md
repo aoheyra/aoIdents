@@ -59,14 +59,14 @@ aoMesh owns the capability bit and its negotiation rule. aoIdents defines what t
 
 ## RNG seam
 
-snow is built against `rand_core` 0.6, while aoMesh injects a `rand_core` 0.9 generator. Two options were compared:
+aoIdents' RNG bound is `rand_core` 0.10 (the line ed25519-dalek 3, x25519-dalek 3 and snow 0.10.1+ use), while aoMesh injects a `rand_core` 0.9 generator. Two options were compared:
 
 | Option | Trade-off |
 |---|---|
-| Add `rand_core` 0.9 as a second runtime dependency and write two blanket implementations | Works, but adds a second trait line to the security-critical core, doubles the injection surface, and makes support for 0.6 and 0.9 a permanent maintenance commitment. |
-| Inject a one-method `EntropySource`, blanket-implemented for the existing 0.6 `RngCore` plus a closure newtype `RngAdapter` (chosen) | No new runtime dependency, no global RNG or I/O, one draw point to audit, and seeded runs stay byte-identical. The caller bridges 0.9 with `RngAdapter::new(|dest| rng09.fill_bytes(dest))`. A real 0.9 generator is used in a dev-only test. |
+| Add `rand_core` 0.9 as a second runtime dependency and write two blanket implementations | Works, but adds a second trait line to the security-critical core, doubles the injection surface, and makes support for 0.9 and 0.10 a permanent maintenance commitment. |
+| Inject a one-method `EntropySource`, blanket-implemented for the crate's `rand_core` 0.10 `Rng` plus a closure newtype `RngAdapter` (chosen) | No new runtime dependency, no global RNG or I/O, one draw point to audit, and seeded runs stay byte-identical. The caller bridges 0.9 with `RngAdapter::new(|dest| rng09.fill_bytes(dest))`. A real 0.9 generator is used in a dev-only test. |
 
-`fill_bytes` keeps `RngCore`'s semantics: the injected generator is responsible for entropy and for handling its own failures. aoIdents draws exactly the 32 ephemeral bytes and hands snow a bounded buffer-backed RNG; it never reads a clock, file, socket or OS entropy source.
+`fill_bytes` keeps `Rng::fill_bytes`'s semantics: the injected generator is responsible for entropy and for handling its own failures. aoIdents draws exactly the 32 ephemeral bytes and hands snow a bounded buffer-backed RNG; it never reads a clock, file, socket or OS entropy source.
 
 ## Errors and bounds
 

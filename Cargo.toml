@@ -2,8 +2,10 @@
 name = "ao_idents"
 version = "0.1.0"
 edition = "2024"
-# MSRV: edition 2024 requires Rust 1.85+. Bump deliberately, never silently.
-rust-version = "1.85"
+# MSRV: edition 2024 requires Rust 1.85+. Raised to 1.87 for the
+# curve25519-dalek 5.1 migration (ADR-0003): snow 0.10.1+ and the RustCrypto
+# digest 0.11 line it pulls in require 1.87. Bump deliberately, never silently.
+rust-version = "1.87"
 description = "Identity, trust and cryptography for the aoheyra mesh: node keys, signatures, sealed messages, rotating tags, contacts and replay guard (pure Rust, no I/O)"
 repository = "https://github.com/aoheyra/aoIdents"
 readme = "README.md"
@@ -14,23 +16,23 @@ categories = ["cryptography"]
 [dependencies]
 blake3 = "1"
 chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
-ed25519-dalek = { version = "2", features = ["zeroize"] }
-hkdf = "0.12"
-rand_core = "0.6"
-sha2 = "0.10"
+ed25519-dalek = { version = "3", features = ["zeroize"] }
+hkdf = "0.13"
+rand_core = "0.10"
+sha2 = "0.11"
 # ADR-0001 vetted list: constant-time comparisons and secret zeroization.
 subtle = "2.6"
-x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+x25519-dalek = { version = "3", features = ["static_secrets", "zeroize"] }
 zeroize = "1.8"
 # Argon2id for the passphrase-encrypted backup (IDN-06); RustCrypto,
-# MIT OR Apache-2.0. 0.5.x, not 0.6: 0.6 pulls blake2 -> digest ->
-# ctutils, whose constant-time fix needs Rust 1.87 (above this
-# crate's MSRV) and so fails cargo-deny's advisory gate. `zeroize`
+# MIT OR Apache-2.0. 0.5.x is kept: moving to 0.6 is a separate,
+# reviewed change of the backup KDF crate and is not needed for any
+# advisory (ADR-0003). `zeroize`
 # wipes the internal state; no PHC-string or getrandom features.
 argon2 = { version = "0.5", default-features = false, features = ["alloc", "zeroize"] }
 
-# snow for the Noise XX hop handshake (IDN-13); Apache-2.0 OR MIT,
-# MSRV 1.85 matches this crate. default-features off: the default
+# snow for the Noise XX hop handshake (IDN-13); Apache-2.0 OR MIT.
+# 0.10.1+ (MSRV 1.87) is required for RUSTSEC-2026-0620/0626 (ADR-0003). default-features off: the default
 # `std` feature would pull ring and getrandom, and the RNG must be
 # injected (see `handshake`), so the resolver is ours; only the
 # pure-Rust primitives snow needs for 25519_ChaChaPoly_SHA256 are

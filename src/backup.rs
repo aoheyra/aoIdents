@@ -43,7 +43,7 @@ use chacha20poly1305::{
     XNonce,
     aead::{Aead, Payload},
 };
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use zeroize::Zeroizing;
 
 use crate::identity::{Identity, hkdf_expand};
@@ -122,7 +122,7 @@ impl core::fmt::Debug for BackupBlob {
 /// # Errors
 ///
 /// [`IdentError::EmptyPassphrase`] for an empty passphrase.
-pub fn export_backup<R: RngCore + CryptoRng + ?Sized>(
+pub fn export_backup<R: CryptoRng + ?Sized>(
     identity: &Identity,
     passphrase: &str,
     rng: &mut R,

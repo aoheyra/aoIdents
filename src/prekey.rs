@@ -44,7 +44,7 @@ use chacha20poly1305::{
     aead::{Aead, Payload},
 };
 use hkdf::Hkdf;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use sha2::Sha256;
 use x25519_dalek::{PublicKey as AgreementPublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
@@ -159,7 +159,7 @@ impl PrekeyBundle {
     ///
     /// [`IdentError::InvalidPrekeyCount`] for a count outside
     /// `1..=`[`MAX_ONE_TIME_PREKEYS`]; a signing failure otherwise.
-    pub fn generate<R: RngCore + CryptoRng + ?Sized>(
+    pub fn generate<R: CryptoRng + ?Sized>(
         identity: &Identity,
         one_time_count: u8,
         rng: &mut R,
@@ -370,7 +370,7 @@ impl PrekeySealedMessage {
     /// (a forged bundle), [`IdentError::InvalidPublicKey`] (a bundle
     /// key that does not contribute to a DH), plus the signing errors
     /// of the sender's identity.
-    pub fn seal<R: RngCore + CryptoRng + ?Sized>(
+    pub fn seal<R: CryptoRng + ?Sized>(
         sender: &Identity,
         bundle: &PrekeyBundle,
         payload: &[u8],
@@ -639,7 +639,7 @@ impl PrekeySealedMessage {
 }
 
 /// Draw an independent 32-byte prekey secret from the caller's RNG.
-fn draw_key<R: RngCore + CryptoRng + ?Sized>(rng: &mut R) -> Zeroizing<[u8; KEY_LEN]> {
+fn draw_key<R: CryptoRng + ?Sized>(rng: &mut R) -> Zeroizing<[u8; KEY_LEN]> {
     let mut raw = Zeroizing::new([0_u8; KEY_LEN]);
     rng.fill_bytes(&mut *raw);
     raw

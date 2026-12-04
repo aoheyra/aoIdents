@@ -15,7 +15,7 @@ use common::TestRng;
 use ed25519_dalek::{Signature as DalekSignature, VerifyingKey};
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
-use rand_core::RngCore;
+use rand_core::Rng;
 
 /// ADR-0001 bind-agreement domain (registry in `docs/adr/0001`).
 const DOMAIN_BIND_AGREEMENT: &str = "aoheyra/idn/v1/bind-agreement";

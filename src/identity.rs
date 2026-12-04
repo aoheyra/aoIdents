@@ -10,7 +10,7 @@ use core::fmt;
 
 use ed25519_dalek::{Signer, SigningKey};
 use hkdf::Hkdf;
-use rand_core::RngCore;
+use rand_core::Rng;
 use sha2::Sha256;
 use x25519_dalek::{PublicKey as AgreementPublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
@@ -59,7 +59,7 @@ impl fmt::Debug for Identity {
 
 impl Identity {
     /// Generate a fresh identity from the injected RNG (32 seed bytes).
-    pub fn generate<R: RngCore + ?Sized>(rng: &mut R) -> Self {
+    pub fn generate<R: Rng + ?Sized>(rng: &mut R) -> Self {
         let mut seed = [0u8; 32];
         rng.fill_bytes(&mut seed);
         let identity = Self::from_seed(seed);
