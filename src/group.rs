@@ -49,7 +49,7 @@ use chacha20poly1305::{
     aead::{Aead, Payload},
 };
 use hkdf::Hkdf;
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use sha2::Sha256;
 use std::collections::BTreeMap;
 use zeroize::Zeroizing;
@@ -125,7 +125,7 @@ pub struct GroupId([u8; GROUP_ID_LEN]);
 impl GroupId {
     /// Draw a fresh identifier from the caller's RNG.
     #[must_use]
-    pub fn generate<R: RngCore + CryptoRng + ?Sized>(rng: &mut R) -> Self {
+    pub fn generate<R: CryptoRng + ?Sized>(rng: &mut R) -> Self {
         let mut raw = [0_u8; GROUP_ID_LEN];
         rng.fill_bytes(&mut raw);
         Self(raw)
@@ -266,7 +266,7 @@ struct ReceiverChain {
 impl SenderChain {
     /// Draw the channel's first chain for `group_id`: a fresh chain
     /// key at epoch 0, counter 0.
-    pub fn generate<R: RngCore + CryptoRng + ?Sized>(group_id: GroupId, rng: &mut R) -> Self {
+    pub fn generate<R: CryptoRng + ?Sized>(group_id: GroupId, rng: &mut R) -> Self {
         Self {
             group_id,
             suite: SuiteId::V1,
@@ -284,7 +284,7 @@ impl SenderChain {
     /// `rotate` is also applied automatically when the counter is
     /// exhausted; either way the new chain must be redistributed
     /// before members can read the next message.
-    pub fn rotate<R: RngCore + CryptoRng + ?Sized>(&mut self, rng: &mut R) {
+    pub fn rotate<R: CryptoRng + ?Sized>(&mut self, rng: &mut R) {
         self.chain_key = draw_key(rng);
         self.epoch = self.epoch.wrapping_add(1);
         self.next_counter = 0;
@@ -299,7 +299,7 @@ impl SenderChain {
     ///
     /// The signing errors of `sender`, plus the errors of
     /// [`SealedMessage::seal`](crate::seal::SealedMessage::seal).
-    pub fn distribution_to<R: RngCore + CryptoRng + ?Sized>(
+    pub fn distribution_to<R: CryptoRng + ?Sized>(
         &self,
         sender: &Identity,
         recipient: &PublicIdentity,
@@ -328,7 +328,7 @@ impl SenderChain {
     ///
     /// [`IdentError::PayloadTooLarge`] when the plaintext is over
     /// the encoding limit, refused before allocation.
-    pub fn encrypt<R: RngCore + CryptoRng + ?Sized>(
+    pub fn encrypt<R: CryptoRng + ?Sized>(
         &mut self,
         sender: &Identity,
         plaintext: &[u8],
@@ -822,7 +822,7 @@ impl MembershipChange {
 }
 
 /// Draw an independent 32-byte chain key from the caller's RNG.
-fn draw_key<R: RngCore + CryptoRng + ?Sized>(rng: &mut R) -> Zeroizing<[u8; KEY_LEN]> {
+fn draw_key<R: CryptoRng + ?Sized>(rng: &mut R) -> Zeroizing<[u8; KEY_LEN]> {
     let mut raw = Zeroizing::new([0_u8; KEY_LEN]);
     rng.fill_bytes(&mut *raw);
     raw

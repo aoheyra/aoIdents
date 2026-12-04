@@ -120,7 +120,7 @@ let ciphertext = sessions.seal_frame(neighbour_node_id, packet_bytes)?;
 
 ## Development
 
-Requires Rust 1.85+ (edition 2024; the MSRV is pinned as `rust-version` in `Cargo.toml` and enforced by CI).
+Requires Rust 1.87+ (edition 2024; the MSRV is pinned as `rust-version` in `Cargo.toml` and enforced by CI).
 
 ```bash
 cargo fmt --all -- --check

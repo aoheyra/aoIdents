@@ -85,11 +85,11 @@
 //!
 //! # RNG seam (IDN-14)
 //!
-//! snow expects the `rand_core` 0.6 `RngCore`; aoMesh injects a 0.9
-//! generator. Two options were considered: depend on both trait lines
+//! This crate's RNG bound is `rand_core` 0.10's `Rng`; aoMesh injects a
+//! 0.9 generator. Two options were considered: depend on both trait lines
 //! and add a second blanket implementation, or inject a one-method
-//! [`EntropySource`] implemented for this crate's existing 0.6
-//! `RngCore` and for [`RngAdapter`], a closure newtype. The adapter is
+//! [`EntropySource`] implemented for this crate's `Rng` and for
+//! [`RngAdapter`], a closure newtype. The adapter is
 //! chosen: 0.9's `fill_bytes(&mut [u8])` has the same shape, so a
 //! closure bridges it with no second runtime dependency, no global
 //! RNG and no I/O. Randomness remains an input, so seeded runs are
@@ -100,7 +100,7 @@
 use core::fmt;
 use std::collections::HashMap;
 
-use rand_core::RngCore;
+use rand_core::Rng;
 use snow::{
     Builder, Error as SnowError, HandshakeState, TransportState,
     params::{CipherChoice, DHChoice, HashChoice, NoiseParams},
@@ -139,24 +139,24 @@ pub const MAX_HOP_SESSIONS: usize = 64;
 /// The one randomness operation the handshake needs (IDN-14).
 ///
 /// Its signature is the `fill_bytes(&mut [u8])` method shared by
-/// `rand_core` 0.6 and 0.9. There is a blanket implementation for the
-/// crate's 0.6 [`RngCore`], so existing callers keep working;
+/// `rand_core` 0.9 and 0.10. There is a blanket implementation for the
+/// crate's `rand_core` 0.10 [`Rng`], so those callers need no adapter;
 /// [`RngAdapter`] bridges a generator from another trait line through
 /// a closure. No global RNG or I/O is involved.
 pub trait EntropySource {
     /// Fill `dest` with fresh bytes, with the same semantics as
-    /// [`RngCore::fill_bytes`].
+    /// [`Rng::fill_bytes`].
     fn fill_bytes(&mut self, dest: &mut [u8]);
 }
 
-impl<R: RngCore + ?Sized> EntropySource for R {
+impl<R: Rng + ?Sized> EntropySource for R {
     fn fill_bytes(&mut self, dest: &mut [u8]) {
-        RngCore::fill_bytes(self, dest);
+        Rng::fill_bytes(self, dest);
     }
 }
 
 /// Bridge an injected generator that does not implement this crate's
-/// `rand_core` 0.6 bound (IDN-14).
+/// `rand_core` 0.10 bound (IDN-14).
 ///
 /// aoMesh's RNG is on `rand_core` 0.9: the host passes a closure that
 /// calls its `fill_bytes`, and the closure becomes an [`EntropySource`]
@@ -164,20 +164,14 @@ impl<R: RngCore + ?Sized> EntropySource for R {
 ///
 /// ```
 /// use ao_idents::{HopHandshake, Identity, RngAdapter};
-/// # use rand_core::{RngCore, CryptoRng};
+/// # // Stand-in for a host generator on another trait line; test only.
 /// # struct HostRng(u64);
-/// # impl CryptoRng for HostRng {}
-/// # impl RngCore for HostRng {
-/// #     fn next_u32(&mut self) -> u32 { self.next_u64() as u32 }
-/// #     fn next_u64(&mut self) -> u64 { self.0 += 1; self.0 }
+/// # impl HostRng {
 /// #     fn fill_bytes(&mut self, dest: &mut [u8]) {
 /// #         for chunk in dest.chunks_mut(8) {
-/// #             let bytes = self.next_u64().to_le_bytes();
-/// #             chunk.copy_from_slice(&bytes[..chunk.len()]);
+/// #             self.0 += 1;
+/// #             chunk.copy_from_slice(&self.0.to_le_bytes()[..chunk.len()]);
 /// #         }
-/// #     }
-/// #     fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand_core::Error> {
-/// #         self.fill_bytes(dest); Ok(())
 /// #     }
 /// # }
 /// # let local = Identity::from_seed([1; 32]);
@@ -251,8 +245,8 @@ impl HopHandshake {
     /// handshake proves.
     ///
     /// `entropy` supplies the ephemeral key; this crate never reads an
-    /// OS entropy source itself. The existing `rand_core` 0.6 callers
-    /// keep working through [`EntropySource`]'s blanket
+    /// OS entropy source itself. `rand_core` 0.10 callers pass their
+    /// generator directly through [`EntropySource`]'s blanket
     /// implementation; [`RngAdapter`] bridges another trait line.
     pub fn initiator<S: EntropySource + ?Sized>(
         local: &Identity,

@@ -21,7 +21,7 @@ use chacha20poly1305::{
     Key, XChaCha20Poly1305, XNonce,
     aead::{Aead, KeyInit, Payload},
 };
-use rand_core::{CryptoRng, RngCore};
+use rand_core::CryptoRng;
 use x25519_dalek::{EphemeralSecret, PublicKey as AgreementPublicKey, StaticSecret};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -118,7 +118,7 @@ impl SealedMessage {
     /// [`IdentError::InvalidPublicKey`] (a recipient key that does
     /// not contribute to the DH), plus the signing errors of the
     /// sender's identity.
-    pub fn seal<R: RngCore + CryptoRng + ?Sized>(
+    pub fn seal<R: CryptoRng + ?Sized>(
         sender: &Identity,
         recipient: &PublicIdentity,
         msg_id: &[u8; MSG_ID_LEN],
